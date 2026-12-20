@@ -2,7 +2,6 @@
 import math
 
 
-
 def forward(v_left: float, v_right: float, wheel_base: float) -> tuple[float, float]:
     """Kecepatan roda kiri/kanan (m/s) -> kecepatan linier v (m/s) dan sudut w (rad/s)."""
     v = (v_right + v_left) / 2.0
