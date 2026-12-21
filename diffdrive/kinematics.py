@@ -1,4 +1,5 @@
 """Kinematika robot differential drive."""
+
 import math
 
 
@@ -16,11 +17,14 @@ def integrate_pose(x: float, y: float, theta: float, v: float, w: float, dt: flo
     theta = math.atan2(math.sin(theta + w * dt), math.cos(theta + w * dt))
     return x, y, theta
 
+
 def inverse(v: float, w: float, wheel_base: float) -> tuple[float, float]:
     """Kecepatan v (m/s) dan w (rad/s) -> kecepatan roda kiri dan kanan (m/s)."""
     v_left = v - w * wheel_base / 2.0
     v_right = v + w * wheel_base / 2.0
     return v_left, v_right
+
+
 def saturate(v_left: float, v_right: float, v_max: float) -> tuple[float, float]:
     """Skalakan kedua roda secara proporsional agar tidak melebihi v_max.
 
@@ -31,3 +35,21 @@ def saturate(v_left: float, v_right: float, v_max: float) -> tuple[float, float]
         return v_left, v_right
     k = v_max / peak
     return v_left * k, v_right * k
+
+
+def odometry_from_ticks(
+    ticks_l: int,
+    ticks_r: int,
+    ticks_per_rev: int,
+    wheel_radius: float,
+    wheel_base: float,
+) -> tuple[float, float]:
+    """Hitung jarak pusat robot dan perubahan sudut dari tick encoder.
+
+    Mengembalikan (d_c, d_theta): jarak pusat (m) dan perubahan sudut (rad).
+    """
+    d_left = (ticks_l / ticks_per_rev) * 2 * math.pi * wheel_radius
+    d_right = (ticks_r / ticks_per_rev) * 2 * math.pi * wheel_radius
+    d_c = (d_right + d_left) / 2.0
+    d_theta = (d_right - d_left) / wheel_base
+    return d_c, d_theta
